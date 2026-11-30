@@ -161,17 +161,19 @@ export default function PublicCatalog() {
           </div>
         </div>
 
-        {/* ===== DAFTAR: BARIS ===== */}
+        {/* ===== DAFTAR: KOTAK (GRID) ===== */}
         {loading && items.length === 0 ? (
-          <ul className="mt-5 bg-white border border-stone-200 rounded-xl divide-y divide-stone-200 overflow-hidden" aria-label="Memuat daftar barang">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <li key={i} className="flex items-center gap-4 px-4 sm:px-5 py-4 animate-pulse">
-                <span className="w-14 h-14 rounded-lg bg-stone-200 flex-shrink-0" />
-                <span className="flex-1 min-w-0">
-                  <span className="block h-4 bg-stone-200 rounded w-1/2" />
-                  <span className="block h-3 bg-stone-100 rounded w-1/3 mt-2" />
-                </span>
-                <span className="w-12 h-6 bg-stone-200 rounded flex-shrink-0" />
+          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label="Memuat daftar barang">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <li key={i} className="bg-white border border-stone-200 rounded-xl p-4 animate-pulse">
+                <div className="flex items-center gap-3">
+                  <span className="w-12 h-12 rounded-lg bg-stone-200 flex-shrink-0" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block h-4 bg-stone-200 rounded w-2/3" />
+                    <span className="block h-3 bg-stone-100 rounded w-1/2 mt-2" />
+                  </span>
+                </div>
+                <span className="block h-6 bg-stone-200 rounded w-1/3 mt-3" />
               </li>
             ))}
           </ul>
@@ -181,14 +183,14 @@ export default function PublicCatalog() {
             <p className="text-sm text-stone-500 mt-1">Coba ubah kata kunci atau filter</p>
           </div>
         ) : (
-          <ul className="mt-5 bg-white border border-stone-200 rounded-xl divide-y divide-stone-200 overflow-hidden">
+          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {items.map((item) => {
               const st = stockStatus(item);
               const isEmpty = st === 'empty';
               return (
-                <li key={item._id} className="flex items-center gap-4 px-4 sm:px-5 py-4">
-                  <span className="relative w-14 h-14 rounded-lg border border-stone-200 bg-stone-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    <BoxIcon className="w-6 h-6 text-stone-400" />
+                <li key={item._id} className="bg-white border border-stone-200 rounded-xl px-4 py-3.5 flex items-center gap-3">
+                  <span className="relative w-12 h-12 rounded-lg border border-stone-200 bg-stone-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <BoxIcon className="w-5 h-5 text-stone-400" />
                     {item.image ? (
                       <img src={item.image} alt={item.name}
                         onError={(e) => { e.currentTarget.style.display = 'none'; }}
@@ -200,10 +202,10 @@ export default function PublicCatalog() {
                     <p className="font-mono text-xs text-stone-400 mt-0.5 truncate">{item.sku} &middot; {item.category}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <p className="text-2xl font-bold tabular-nums leading-none">
+                    <p className="text-xl font-bold tabular-nums leading-none">
                       {item.stock} <span className="text-sm font-semibold text-stone-400">{item.unit}</span>
                     </p>
-                    <p className={`mt-1.5 flex items-center justify-end gap-1.5 text-xs font-semibold ${STATUS_TEXT[st]}`}>
+                    <p className={`mt-1 flex items-center justify-end gap-1.5 text-xs font-semibold ${STATUS_TEXT[st]}`}>
                       <span className="w-2 h-2 rounded-full inline-block" style={{ background: STATUS_DOT[st] }} />
                       {STATUS_LABEL[st]}
                     </p>
