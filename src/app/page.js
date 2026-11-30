@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { BoxIcon, SearchIcon } from '@/components/icons';
-import { stockStatus, StatusBadge } from '@/components/badges';
+import { stockStatus, STATUS_LABEL } from '@/components/badges';
 
 const SORTS = [
   { v: 'name_asc', label: 'Nama A–Z' },
@@ -12,16 +12,22 @@ const SORTS = [
 ];
 
 const STATUS_FILTERS = [
-  { v: '', label: 'Semua', bg: '#fff' },
-  { v: 'available', label: 'Tersedia', bg: '#FFF4BF' },
-  { v: 'low', label: 'Menipis', bg: '#DC95FF' },
-  { v: 'empty', label: 'Habis', bg: '#FFBEFB' },
+  { v: '', label: 'Semua' },
+  { v: 'available', label: 'Tersedia' },
+  { v: 'low', label: 'Menipis' },
+  { v: 'empty', label: 'Habis' },
 ];
 
-const STATUS_TILE = {
-  ok: 'bg-[#FFF4BF]',
-  low: 'bg-[#DC95FF]',
-  empty: 'bg-[#FFBEFB]',
+const STATUS_DOT = {
+  ok: '#15803d',
+  low: '#b45309',
+  empty: '#b91c1c',
+};
+
+const STATUS_TEXT = {
+  ok: 'text-[#15803d]',
+  low: 'text-[#b45309]',
+  empty: 'text-[#b91c1c]',
 };
 
 export default function PublicCatalog() {
@@ -64,70 +70,66 @@ export default function PublicCatalog() {
     empty: items.filter((i) => stockStatus(i) === 'empty').length,
   };
 
-  const statCards = [
-    { label: 'Jenis barang', value: counts.total, icon: <BoxIcon className="w-6 h-6" />, bg: 'bg-white' },
-    { label: 'Tersedia', value: counts.ok, icon: <BoxIcon className="w-6 h-6" />, bg: 'bg-[#FFF4BF]' },
-    { label: 'Menipis', value: counts.low, icon: <BoxIcon className="w-6 h-6" />, bg: 'bg-[#DC95FF]' },
-    { label: 'Habis', value: counts.empty, icon: <BoxIcon className="w-6 h-6" />, bg: 'bg-[#FFBEFB]' },
+  const stats = [
+    { label: 'Jenis barang', value: counts.total, tone: '' },
+    { label: 'Tersedia', value: counts.ok, tone: 'text-[#15803d]' },
+    { label: 'Menipis', value: counts.low, tone: 'text-[#b45309]' },
+    { label: 'Habis', value: counts.empty, tone: 'text-[#b91c1c]' },
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFF9E3] text-[#241F31]">
-      {/* ===== HERO ===== */}
-      <header className="relative overflow-hidden bg-[#8C56D4] border-b-[3px] border-[#241F31] text-white">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#FFBEFB] rounded-full border-[3px] border-[#241F31]" />
-        <div className="absolute -bottom-32 -left-20 w-80 h-80 bg-[#DC95FF] rounded-full border-[3px] border-[#241F31] opacity-80" />
-        <div className="absolute top-10 right-1/4 w-16 h-16 bg-[#FFF4BF] rotate-12 border-[3px] border-[#241F31] rounded-2xl hidden sm:block" />
-        <div className="relative max-w-6xl mx-auto px-4 pt-10 pb-16 sm:pt-14 sm:pb-20">
-          <div className="flex items-center gap-3">
-            <span className="w-12 h-12 rounded-2xl bg-[#FFF4BF] text-[#241F31] border-[3px] border-[#241F31] shadow-[4px_4px_0_#241F31] flex items-center justify-center">
-              <BoxIcon className="w-7 h-7" />
-            </span>
-            <p className="text-[11px] font-extrabold tracking-[0.28em] text-[#FFF4BF] uppercase">Gudang · Real-time</p>
+    <div className="min-h-screen bg-[#fafaf9] text-stone-900">
+      {/* ===== HEADER RAMPING ===== */}
+      <header className="border-b border-stone-200 bg-white">
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BoxIcon className="w-5 h-5 text-stone-900 flex-shrink-0" />
+            <p className="font-extrabold tracking-[0.18em] text-sm whitespace-nowrap">STOK GUDANG</p>
+            <span className="hidden sm:inline text-xs text-stone-400 font-semibold">Gudang &middot; Real-time</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-black leading-[1.02] mt-5 max-w-xl drop-shadow-[3px_3px_0_rgba(36,31,49,0.45)]">
-            Stok Gudang,<br />
-            <span className="bg-[#FFF4BF] text-[#241F31] px-3 rounded-xl border-[3px] border-[#241F31] inline-block mt-2 -rotate-1">terpantau</span> setiap saat.
-          </h1>
-          <p className="text-white/90 text-sm sm:text-base mt-4 max-w-md leading-relaxed font-semibold">
-            Cek ketersediaan barang secara langsung. Data diperbarui otomatis setiap ada barang masuk atau keluar.
-          </p>
+          <a href="/admin" className="text-sm font-semibold text-stone-500 hover:text-stone-900 underline underline-offset-4 whitespace-nowrap">
+            Masuk admin
+          </a>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 pb-8">
-        {/* search mengambang */}
-        <div className="relative z-10 -mt-7 mb-7 max-w-xl">
-          <SearchIcon className="w-6 h-6 absolute left-5 top-1/2 -translate-y-1/2 text-[#241F31]" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari nama barang atau kode..."
-            className="nb-input w-full pr-5 py-4 text-[#241F31] text-[15px] font-bold placeholder:text-[#241F31]/40 shadow-[5px_5px_0_#241F31]"
-            style={{ paddingLeft: '3.5rem' }}
-          />
+      <main className="max-w-6xl mx-auto px-4 pb-10">
+        {/* ===== JUDUL ===== */}
+        <div className="pt-8 pb-6">
+          <h1 className="text-2xl font-extrabold tracking-tight">Daftar stok</h1>
+          <p className="text-sm text-stone-500 mt-1">
+            Ketersediaan barang di gudang, diperbarui setiap ada barang masuk atau keluar.
+          </p>
         </div>
 
-        {/* ===== STATS ===== */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-7 animate-fade-up">
-          {statCards.map((s) => (
-            <div key={s.label} className={`nb-card-sm p-4 flex items-center gap-3.5 ${s.bg}`}>
-              <span className="w-12 h-12 rounded-2xl bg-[#241F31] text-[#FFF4BF] border-[2.5px] border-[#241F31] flex items-center justify-center flex-shrink-0">{s.icon}</span>
-              <div>
-                <p className="text-2xl font-black tabular-nums leading-none">{s.value}</p>
-                <p className="text-[11px] font-extrabold uppercase tracking-wide mt-1">{s.label}</p>
-              </div>
+        {/* ===== STATISTIK: STRIP TIPIS ===== */}
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-stone-200 border-y border-stone-200">
+          {stats.map((s) => (
+            <div key={s.label} className="bg-white px-5 py-4">
+              <dd className={`text-3xl font-bold tabular-nums leading-none ${s.tone}`}>{s.value}</dd>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-stone-500 mt-2">{s.label}</dt>
             </div>
           ))}
-        </div>
+        </dl>
 
-        {/* ===== FILTER ===== */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-          <div className="flex gap-3 flex-1">
+        {/* ===== TOOLBAR ===== */}
+        <div className="mt-6 flex flex-col gap-3">
+          <div className="relative">
+            <SearchIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari nama barang atau kode..."
+              className="sg-input w-full py-3 pr-4 text-[15px] font-semibold placeholder:text-stone-400 placeholder:font-normal"
+              style={{ paddingLeft: '2.75rem' }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="nb-input flex-1 sm:flex-none px-4 py-3 text-sm font-extrabold outline-none cursor-pointer"
+              className="sg-select px-3.5 py-2.5 text-sm font-semibold cursor-pointer"
+              aria-label="Filter kategori"
             >
               <option value="">Semua kategori</option>
               {categories.map((c) => (
@@ -137,82 +139,83 @@ export default function PublicCatalog() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="nb-input flex-1 sm:flex-none px-4 py-3 text-sm font-extrabold outline-none cursor-pointer"
+              className="sg-select px-3.5 py-2.5 text-sm font-semibold cursor-pointer"
+              aria-label="Urutkan"
             >
               {SORTS.map((s) => (
                 <option key={s.v} value={s.v}>{s.label}</option>
               ))}
             </select>
-          </div>
-          <div className="flex gap-2.5 overflow-x-auto pb-1 sm:pb-0">
-            {STATUS_FILTERS.map((f) => (
-              <button
-                key={f.v}
-                onClick={() => setStatus(f.v)}
-                style={status === f.v ? undefined : { background: f.bg }}
-                className={`nb-chip px-4 py-2.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all ${
-                  status === f.v ? 'bg-[#241F31] text-white' : 'text-[#241F31]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+            <div className="flex rounded-lg border border-stone-300 bg-white overflow-hidden ml-auto max-w-full overflow-x-auto" role="group" aria-label="Filter status">
+              {STATUS_FILTERS.map((f) => (
+                <button
+                  key={f.v}
+                  onClick={() => setStatus(f.v)}
+                  aria-pressed={status === f.v}
+                  className="sg-seg-btn"
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* ===== LIST ===== */}
+        {/* ===== DAFTAR: BARIS ===== */}
         {loading && items.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="nb-card p-5 animate-pulse">
-                <div className="h-4 bg-[#FFF4BF] border-2 border-[#241F31]/10 rounded-full w-2/3 mb-3" />
-                <div className="h-3 bg-[#FFBEFB]/60 rounded-full w-1/3" />
-              </div>
+          <ul className="mt-5 bg-white border border-stone-200 rounded-xl divide-y divide-stone-200 overflow-hidden" aria-label="Memuat daftar barang">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <li key={i} className="flex items-center gap-4 px-4 sm:px-5 py-4 animate-pulse">
+                <span className="w-14 h-14 rounded-lg bg-stone-200 flex-shrink-0" />
+                <span className="flex-1 min-w-0">
+                  <span className="block h-4 bg-stone-200 rounded w-1/2" />
+                  <span className="block h-3 bg-stone-100 rounded w-1/3 mt-2" />
+                </span>
+                <span className="w-12 h-6 bg-stone-200 rounded flex-shrink-0" />
+              </li>
             ))}
-          </div>
+          </ul>
         ) : items.length === 0 ? (
-          <div className="nb-card p-14 text-center bg-white">
-            <span className="inline-flex w-16 h-16 rounded-2xl bg-[#DC95FF] border-[3px] border-[#241F31] shadow-[4px_4px_0_#241F31] text-[#241F31] items-center justify-center mb-4">
-              <BoxIcon className="w-8 h-8" />
-            </span>
-            <p className="font-extrabold text-lg">Tidak ada barang yang cocok</p>
-            <p className="text-sm font-semibold opacity-60 mt-1">Coba ubah kata kunci atau filter</p>
+          <div className="mt-5 border border-stone-200 rounded-xl bg-white px-6 py-16 text-center">
+            <p className="font-bold">Tidak ada barang yang cocok</p>
+            <p className="text-sm text-stone-500 mt-1">Coba ubah kata kunci atau filter</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <ul className="mt-5 bg-white border border-stone-200 rounded-xl divide-y divide-stone-200 overflow-hidden">
             {items.map((item) => {
               const st = stockStatus(item);
               const isEmpty = st === 'empty';
               return (
-                <div
-                  key={item._id}
-                  className={`nb-card p-5 flex items-center gap-4 transition-transform hover:-translate-y-1 ${isEmpty ? 'opacity-80' : ''}`}
-                >
-                  {item.image ? (
-                    <img src={item.image} alt={item.name}
-                      className="w-16 h-16 rounded-2xl object-cover flex-shrink-0 border-[3px] border-[#241F31]" />
-                  ) : (
-                    <span className={`w-16 h-16 rounded-2xl border-[3px] border-[#241F31] flex items-center justify-center flex-shrink-0 ${STATUS_TILE[st]}`}>
-                      <BoxIcon className="w-7 h-7" />
-                    </span>
-                  )}
+                <li key={item._id} className="flex items-center gap-4 px-4 sm:px-5 py-4">
+                  <span className="relative w-14 h-14 rounded-lg border border-stone-200 bg-stone-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <BoxIcon className="w-6 h-6 text-stone-400" />
+                    {item.image ? (
+                      <img src={item.image} alt={item.name}
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                        className="absolute inset-0 w-full h-full object-cover" />
+                    ) : null}
+                  </span>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-extrabold truncate text-[15px]">{item.name}</h3>
-                    <p className="text-[11px] opacity-50 font-mono mt-0.5">{item.sku} · {item.category}</p>
-                    <div className="flex items-center gap-2 mt-2.5">
-                      <span className="text-xl font-black tabular-nums">{item.stock}</span>
-                      <span className="text-xs opacity-50 font-bold">{item.unit}</span>
-                      <span className="ml-auto"><StatusBadge status={st} /></span>
-                    </div>
+                    <h3 className={`font-bold truncate text-[15px] ${isEmpty ? 'text-stone-400' : ''}`}>{item.name}</h3>
+                    <p className="font-mono text-xs text-stone-400 mt-0.5 truncate">{item.sku} &middot; {item.category}</p>
                   </div>
-                </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-2xl font-bold tabular-nums leading-none">
+                      {item.stock} <span className="text-sm font-semibold text-stone-400">{item.unit}</span>
+                    </p>
+                    <p className={`mt-1.5 flex items-center justify-end gap-1.5 text-xs font-semibold ${STATUS_TEXT[st]}`}>
+                      <span className="w-2 h-2 rounded-full inline-block" style={{ background: STATUS_DOT[st] }} />
+                      {STATUS_LABEL[st]}
+                    </p>
+                  </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
 
-        <footer className="text-center mt-12 pb-4">
-          <p className="text-xs font-bold opacity-50">Data stok diperbarui otomatis oleh admin gudang</p>
+        <footer className="mt-10 border-t border-stone-200 pt-6 text-center">
+          <p className="text-xs text-stone-400">Data stok diperbarui otomatis oleh admin gudang</p>
         </footer>
       </main>
     </div>

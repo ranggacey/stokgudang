@@ -71,3 +71,36 @@ body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; b
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up, .animate-pop-in, .animate-slide-in-right { animation: none; }
 }
+
+/* ===== STOK GUDANG — PUBLIK (ledger, sg-) ===== */
+/* Dipakai halaman publik saja. Jangan ubah class .nb-* di atas (admin memakainya). */
+.sg-input {
+  border: 1px solid #d6d3d1;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.sg-input:focus {
+  outline: none;
+  border-color: #1c1917;
+  box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.08);
+}
+.sg-select {
+  border: 1px solid #d6d3d1;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+.sg-select:focus {
+  outline: none;
+  border-color: #1c1917;
+  box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.08);
+}
+.sg-seg-btn {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #57534e;
+  white-space: nowrap;
+  background: transparent;
+}
+.sg-seg-btn:hover { color: #1c1917; }
+.sg-seg-btn[aria-pressed="true"] { background: #1c1917; color: #fff; }
